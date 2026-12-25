@@ -1,0 +1,42 @@
+# Generated test sessions: may contain host diagnostics, session cookies and
+# screenshots showing the real Wi-Fi name. Never publish.
+tests/integration/run.*/
+tests/integration/latest-run.txt
+tests/integration/latest-media-run.txt
+
+# Build output
+schemas/gschemas.compiled
+dist/
+*.shell-extension.zip
+
+# Local working notes and copies of GNOME Shell source
+PROJECT_MASTER.md
+research/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets*.json
+
+# Local tool settings
+.claude/
+.codex/
+.gemini/
+.vscode/
+.idea/
+
+# Python, logs, editor and system files
+__pycache__/
+*.pyc
+*.log
+*.swp
+*~
+.DS_Store

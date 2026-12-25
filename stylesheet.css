@@ -1,0 +1,83 @@
+.fdi-island {
+    background-color: #000000;
+    color: #fafafa;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    font-size: 11pt;
+}
+.fdi-header { padding: 0 14px; border-radius: 22px; font-weight: 600; }
+.fdi-header:focus { box-shadow: inset 0 0 0 2px #b5c9ff; }
+.fdi-heading { spacing: 8px; }
+.fdi-symbol { icon-size: 16px; color: #d6d8df; }
+.fdi-hint { color: #b7bac2; font-size: 10pt; }
+
+.fdi-dot { width: 8px; height: 8px; border-radius: 4px; background-color: #8b8f99; }
+.fdi-tone-working { background-color: #6ea8ff; }
+.fdi-tone-waiting { background-color: #ffb340; }
+.fdi-tone-done { background-color: #4cd471; }
+.fdi-tone-error { background-color: #ff6b61; }
+.fdi-text-working { color: #6ea8ff; }
+.fdi-text-waiting { color: #ffb340; }
+.fdi-text-done { color: #4cd471; }
+.fdi-text-error { color: #ff6b61; }
+.fdi-text-idle { color: #b7bac2; }
+.fdi-text-media { color: #d6d8df; }
+
+.fdi-content { padding: 4px 16px 14px; }
+.fdi-home { spacing: 10px; }
+.fdi-system { spacing: 18px; }
+.fdi-system-item { spacing: 6px; }
+.fdi-agents { spacing: 4px; }
+.fdi-agent { border-radius: 10px; padding: 7px 10px; background-color: #17181b; }
+.fdi-agent-row { spacing: 8px; }
+.fdi-agent-name { font-weight: 600; }
+.fdi-agent-state { font-size: 10pt; }
+.fdi-footer { spacing: 8px; }
+.fdi-button { border-radius: 14px; padding: 5px 14px; background-color: #24252a; font-size: 10pt; font-weight: 600; }
+.fdi-button-primary { background-color: #2f5fb3; }
+.fdi-button-primary:hover { background-color: #3a70cc; }
+
+.fdi-notification { spacing: 8px; }
+.fdi-notification-header { spacing: 8px; }
+.fdi-notification-icon { icon-size: 20px; }
+.fdi-notification-open { border-radius: 10px; padding: 4px 6px; }
+.fdi-notification-text { spacing: 3px; }
+.fdi-notification-title { font-weight: 700; font-size: 11pt; }
+.fdi-notification-body { color: #d6d8df; font-size: 10pt; max-height: 60px; }
+.fdi-notification-close { border-radius: 12px; padding: 4px; }
+
+.fdi-media { spacing: 10px; background-color: #17181b; border-radius: 12px; padding: 10px; }
+.fdi-media-player { color: #b7bac2; font-size: 10pt; border-radius: 8px; padding: 2px 4px; }
+.fdi-media-track { spacing: 12px; }
+.fdi-media-cover { icon-size: 48px; color: #d6d8df; }
+.fdi-media-text { spacing: 3px; }
+.fdi-media-controls { spacing: 10px; }
+.fdi-media-control { background-color: #24252a; border-radius: 14px; padding: 7px 18px; }
+
+.fdi-button:hover, .fdi-agent:hover, .fdi-media-control:hover, .fdi-notification-close:hover,
+.fdi-notification-open:hover { background-color: #373941; }
+.fdi-button:focus, .fdi-agent:focus, .fdi-media-control:focus, .fdi-media-player:focus,
+.fdi-notification-close:focus, .fdi-notification-open:focus { box-shadow: inset 0 0 0 2px #b5c9ff; }
+
+/* Glass: GlassBackdrop.js draws the blurred desktop behind these translucent surfaces. */
+.fdi-glass { border-radius: 22px; background-color: rgba(28, 28, 32, 0.6); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); }
+.fdi-translucent {
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.fdi-translucent .fdi-agent, .fdi-translucent .fdi-media { background-color: rgba(0, 0, 0, 0.16); }
+.fdi-translucent .fdi-button, .fdi-translucent .fdi-media-control { background-color: rgba(255, 255, 255, 0.10); }
+.fdi-translucent .fdi-button-primary { background-color: rgba(47, 95, 179, 0.85); }
+.fdi-translucent .fdi-button:hover, .fdi-translucent .fdi-agent:hover, .fdi-translucent .fdi-media-control:hover,
+.fdi-translucent .fdi-notification-close:hover, .fdi-translucent .fdi-notification-open:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+.fdi-translucent .fdi-button-primary:hover { background-color: rgba(58, 112, 204, 0.95); }
+.fdi-translucent .fdi-hint, .fdi-translucent .fdi-media-player, .fdi-translucent .fdi-text-idle { color: #dcdee4; }
+.fdi-translucent .fdi-symbol, .fdi-translucent .fdi-text-media, .fdi-translucent .fdi-notification-body,
+.fdi-translucent .fdi-media-cover { color: #e8e9ee; }
+.fdi-translucent .fdi-text-working { color: #a5c8ff; }
+.fdi-translucent .fdi-text-waiting { color: #ffc56e; }
+.fdi-translucent .fdi-text-done { color: #7be398; }
+.fdi-translucent .fdi-text-error { color: #ffb3ad; }

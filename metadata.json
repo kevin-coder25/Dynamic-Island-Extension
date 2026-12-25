@@ -1,0 +1,13 @@
+{
+  "uuid": "fedora-dynamic-island@kevin.local",
+  "name": "Fedora Dynamic Island",
+  "description": "A Dynamic Island for the GNOME top bar: notifications, AI agent status, media, battery and network.",
+  "shell-version": [
+    "51"
+  ],
+  "version-name": "1.0.0",
+  "session-modes": [
+    "user"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.fedora-dynamic-island"
+}

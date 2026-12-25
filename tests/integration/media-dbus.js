@@ -1,0 +1,94 @@
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import {MediaManager} from '../../src/media/MediaManager.js';
+import {loadArtwork} from '../../src/media/Artwork.js';
+import {MprisFixture} from './MprisFixture.js';
+
+function assert(condition, message) { if (!condition) throw new Error(message); }
+function wait(ms) { return new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => { resolve(); return GLib.SOURCE_REMOVE; })); }
+async function until(check, message, milliseconds = 3000) {
+    const end = GLib.get_monotonic_time() + milliseconds * 1000;
+    while (!check() && GLib.get_monotonic_time() < end) await wait(20);
+    assert(check(), message);
+}
+const source = Gio.SettingsSchemaSource.new_from_directory(`${GLib.get_current_dir()}/schemas`, Gio.SettingsSchemaSource.get_default(), false);
+const settings = new Gio.Settings({settings_schema: source.lookup('org.gnome.shell.extensions.fedora-dynamic-island', false)});
+const widget = {data: null, announced: 0, setMedia(data, announce) { this.data = data; if (announce) this.announced++; }};
+const fixtures = [];
+const first = new MprisFixture('org.mpris.MediaPlayer2.FdiFirst', 'First player', 'Paused');
+fixtures.push(first);
+const manager = new MediaManager(settings, widget);
+try {
+    await until(() => widget.data?.player === 'First player', 'existing player discovered with Identity');
+    assert(widget.data.title === 'Fixture track' && widget.data.artist === 'Fixture artist', 'metadata decoded');
+    widget.onMediaCommand('toggle');
+    await until(() => widget.data?.status === 'Playing' && !widget.data.busy, 'Play command acknowledged through property signal');
+    widget.onMediaCommand('toggle');
+    await until(() => widget.data?.status === 'Paused' && !widget.data.busy, 'Pause command acknowledged');
+    widget.onMediaCommand('next');
+    await until(() => widget.data?.title === 'Next fixture track' && !widget.data.busy, 'Next updates metadata');
+    widget.onMediaCommand('previous');
+    await until(() => widget.data?.title === 'Previous fixture track' && !widget.data.busy, 'Previous updates metadata');
+    first.canNext = false;
+    first.emit('CanGoNext', 'b', false);
+    await until(() => widget.data?.canNext === false, 'capability update delivered');
+    const nextCount = first.calls.filter(v => v === 'Next').length;
+    widget.onMediaCommand('next');
+    await wait(60);
+    assert(first.calls.filter(v => v === 'Next').length === nextCount, 'unsupported Next never sent');
+    const second = new MprisFixture('org.mpris.MediaPlayer2.FdiSecond', 'Second player', 'Playing');
+    fixtures.push(second);
+    await until(() => widget.data?.player === 'Second player' && widget.data.count === 2, 'new playing player automatically preferred');
+    widget.onNextPlayer();
+    await until(() => widget.data?.player === 'First player', 'manual player selection');
+    first.title = '<b>literal</b>\n' + 'x'.repeat(1000);
+    first.emit('Metadata', 'a{sv}', first.Metadata);
+    await until(() => widget.data?.title.startsWith('<b>literal</b>'), 'metadata update remains literal');
+    assert(widget.data.title.length <= 160 && !widget.data.title.includes('\n'), 'metadata bounded');
+    first.canNext = true;
+    first.holdNext = true;
+    first.emit('CanGoNext', 'b', true);
+    await until(() => widget.data?.canNext, 'Next restored');
+    widget.onMediaCommand('next');
+    widget.onMediaCommand('next');
+    await until(() => first.pending, 'pending command delivered');
+    await until(() => widget.data?.error === 'Control unavailable' && !widget.data.busy, 'unresponsive command times out', 3500);
+    assert(first.calls.filter(v => v === 'Next').length === nextCount + 1, 'busy command gate prevents duplicate sends');
+    first.close();
+    await until(() => widget.data?.player === 'Second player' && widget.data.count === 1, 'player exit falls back without stale callback');
+    const replacement = new MprisFixture('org.mpris.MediaPlayer2.FdiFirst', 'Replacement player', 'Paused');
+    fixtures.push(replacement);
+    await until(() => widget.data?.count === 2, 'replacement service discovered');
+    widget.onNextPlayer();
+    await until(() => widget.data?.player === 'Replacement player', 'replacement owner selected');
+    widget.onMediaCommand('toggle');
+    await until(() => replacement.calls.includes('Play'), 'control reaches new unique owner');
+    settings.set_boolean('media-enabled', false);
+    assert(widget.data === null && manager._entries.size === 0 && manager._subscription === 0, 'feature off releases entries and signals');
+    settings.set_boolean('media-enabled', true);
+    settings.set_boolean('media-enabled', false);
+    await wait(100);
+    assert(widget.data === null && manager._entries.size === 0, 'cancelled discovery cannot resurrect data');
+    settings.set_boolean('media-enabled', true);
+    await until(() => widget.data?.count === 2, 'reenable rediscovers services');
+    second.close(); replacement.close();
+    await until(() => widget.data === null, 'all players closing returns idle');
+    const late = new MprisFixture('org.mpris.MediaPlayer2.FdiLate');
+    fixtures.push(late);
+    manager.destroy();
+    await wait(100);
+    assert(widget.data === null && manager._entries.size === 0 && widget.onMediaCommand === null, 'disable cancels late discovery');
+    const path = `${GLib.get_user_cache_dir()}/cover.png`;
+    GLib.file_set_contents(path, GLib.base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXioAAAAASUVORK5CYII='));
+    const icon = await loadArtwork(Gio.File.new_for_path(path).get_uri(), new Gio.Cancellable());
+    assert(icon instanceof Gio.BytesIcon, 'bounded owned cache PNG loaded');
+    const symlink = Gio.File.new_for_path(`${GLib.get_user_cache_dir()}/link.png`);
+    symlink.make_symbolic_link(path, null);
+    assert(await loadArtwork(symlink.get_uri(), new Gio.Cancellable()) === null, 'symlink artwork rejected');
+    assert(await loadArtwork('https://example.invalid/cover.png', new Gio.Cancellable()) === null, 'remote artwork rejected');
+    assert(await loadArtwork('file:///etc/passwd', new Gio.Cancellable()) === null, 'outside-cache file rejected');
+    print('PASS: real MPRIS bus discovery/commands/capabilities/timeouts, multiple players, owner replacement, closure, cancellation and cache artwork');
+} finally {
+    manager.destroy();
+    for (const fixture of fixtures) fixture.close();
+}
